@@ -22,8 +22,8 @@ export const cost = (total, extra = {}) => ({ type: "cost-state", totalCostUSD: 
 
 export const jsonl = (records) => records.map((r) => (typeof r === "string" ? r : JSON.stringify(r))).join("\n") + "\n";
 
-export function writeTranscript(projects, slug, session, records, { agent, append = false, raw } = {}) {
-  const path = agent ? join(projects, slug, session, "subagents", `agent-${agent}.jsonl`) : join(projects, slug, `${session}.jsonl`);
+export function writeTranscript(projects, slug, session, records, { agent, workflow, append = false, raw } = {}) {
+  const path = agent ? join(projects, slug, session, "subagents", ...(workflow ? ["workflows", workflow] : []), `agent-${agent}.jsonl`) : join(projects, slug, `${session}.jsonl`);
   mkdirSync(dirname(path), { recursive: true });
   // Records carry the session that first wrote them; a record reused in a later file keeps that id, as the host does.
   for (const r of records ?? []) if (typeof r === "object" && !r.sessionId) r.sessionId = session;

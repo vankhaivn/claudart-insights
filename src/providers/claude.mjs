@@ -15,12 +15,14 @@ const isDir = (p) => {
 const list = (p) => (isDir(p) ? readdirSync(p, { withFileTypes: true }) : []);
 
 // Describe a transcript by its path relative to the projects folder:
-// <slug>/<session>.jsonl (main) or <slug>/<session>/subagents/agent-<id>.jsonl (sub).
+// <slug>/<session>.jsonl (main) or <slug>/<session>/subagents/agent-<id>.jsonl (sub); a workflow run keeps its agents
+// deeper, in subagents/workflows/<run>/.
 export function describe(rel) {
   const parts = rel.split(sep);
   if (parts.length === 2 && parts[1].endsWith(".jsonl")) return { rel, kind: "main", slug: parts[0], sessionId: parts[1].slice(0, -6), agentId: null };
-  if (parts.length === 4 && parts[2] === "subagents" && /^agent-.+\.jsonl$/.test(parts[3]))
-    return { rel, kind: "sub", slug: parts[0], sessionId: parts[1], agentId: parts[3].slice(6, -6) };
+  const file = parts.at(-1);
+  if (parts.length >= 4 && parts[2] === "subagents" && /^agent-.+\.jsonl$/.test(file))
+    return { rel, kind: "sub", slug: parts[0], sessionId: parts[1], agentId: file.slice(6, -6) };
   return null;
 }
 

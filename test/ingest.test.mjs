@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { assistant, cost, sid, touch, user, writeTranscript } from "./fixtures/build.mjs";
+import { assistant, cost, jsonl, sid, touch, user, writeTranscript } from "./fixtures/build.mjs";
 import { makeHome } from "./fixtures/home.mjs";
 import { skillSource } from "../src/providers/claude.mjs";
 
@@ -110,6 +110,9 @@ test("costs, titles, tool calls and subagents", () => {
   writeTranscript(home.transcripts, "slug", partial, [assistant("2026-11-01T02:00:05Z", "m41-sub", {}, { model: "claude-haiku-5-5", rec: { isSidechain: true } })], { agent: "s1" });
   writeFileSync(join(home.transcripts, "slug", partial, "subagents", "agent-s1.meta.json"), JSON.stringify({ agentType: "Explore", toolUseId: "toolu_a" }));
   writeTranscript(home.transcripts, "slug", partial, [assistant("2026-11-01T02:00:06Z", "m41-sub2", {}, { model: "<synthetic>" })], { agent: "s2" });
+  const inRun = writeTranscript(home.transcripts, "slug", partial, [assistant("2026-11-01T02:00:07Z", "m41-sub3", {}, { rec: { isSidechain: true } })], { agent: "s3", workflow: "wf_1" });
+  writeFileSync(inRun.replace(/\.jsonl$/, ".meta.json"), JSON.stringify({ agentType: "workflow-subagent" }));
+  writeFileSync(join(dirname(inRun), "journal.jsonl"), jsonl([{ type: "result" }]));
   home.run("scan");
   assert.deepEqual(rows(home, "SELECT id, title, cost, cost_incomplete FROM sessions ORDER BY id"), [
     { id: noCost, title: "Fix the thing", cost: null, cost_incomplete: null },
@@ -122,11 +125,13 @@ test("costs, titles, tool calls and subagents", () => {
   assert.deepEqual(rows(home, "SELECT agent_id, type, tool_use_id FROM subagents ORDER BY agent_id"), [
     { agent_id: "s1", type: "Explore", tool_use_id: "toolu_a" },
     { agent_id: "s2", type: null, tool_use_id: null },
+    { agent_id: "s3", type: "workflow-subagent", tool_use_id: null },
   ]);
   assert.deepEqual(rows(home, "SELECT message_id, family, is_sub, day, hour FROM requests ORDER BY message_id"), [
     { message_id: "m40", family: "opus", is_sub: 0, day: "2026-11-01", hour: 8 },
     { message_id: "m41", family: "opus", is_sub: 0, day: "2026-11-01", hour: 9 },
     { message_id: "m41-sub", family: "haiku", is_sub: 1, day: "2026-11-01", hour: 9 },
+    { message_id: "m41-sub3", family: "opus", is_sub: 1, day: "2026-11-01", hour: 9 },
   ]);
 });
 
