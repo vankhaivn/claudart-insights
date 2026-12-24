@@ -56,7 +56,7 @@ export function Subagents({ F }: { F: Fact[] }) {
         <section className="card">
           <header><h2>{t("routedTitle")}</h2><span className="hint">{f.int(subs.length)} {t("subs").toLowerCase()}</span></header>
           {subs.length ? <Stats items={[
-            { label: t("otherModel"), value: known.length ? f.pct(moved / known.length) : "—", meter: [known.length ? moved / known.length : 0, "csub"], sub: t("ofSubagents") },
+            { label: t("otherModel"), value: known.length ? f.pct(moved / known.length) : "—", meter: [known.length ? moved / known.length : 0, "csub"], sub: L.ofKnownParent(f.int(known.length)) },
             { label: t("subCost"), value: f.pct(subCost / (all.c || 1)), meter: [subCost / (all.c || 1), "csub"], sub: L.ofAllCost(f.usd(subCost)) },
           ]} /> : null}
           <Legend groups={models} metric="sess" />
