@@ -23,8 +23,9 @@ export function Subagents({ F }: { F: Fact[] }) {
   const models = M.models.map((n, i) => ({ n, c: "c" + (i + 1) }));
   // Requests by effort level, per model the subagents ran on.
   const SF = F.filter((x) => x.sub), subLv = M.levels.filter((e) => SF.some((x) => x.e === e));
-  // How often a subagent ran on another model than the one that spawned it, and what subagents cost.
-  const moved = subs.filter((a) => a.m !== a.parent).length, subCost = SF.reduce((n, x) => n + x.c, 0);
+  // How often a subagent ran on another model than the one that spawned it, among those whose transcript names the spawning
+  // call (a workflow run's agents do not), and what subagents cost.
+  const known = subs.filter((a) => a.parent >= 0), moved = known.filter((a) => a.m !== a.parent).length, subCost = SF.reduce((n, x) => n + x.c, 0);
   // Subagent requests against the level the session's main thread ran most; levels past max have no order.
   let lo = 0, hi = 0, same = 0;
   for (const x of SF) {
@@ -55,7 +56,7 @@ export function Subagents({ F }: { F: Fact[] }) {
         <section className="card">
           <header><h2>{t("routedTitle")}</h2><span className="hint">{f.int(subs.length)} {t("subs").toLowerCase()}</span></header>
           {subs.length ? <Stats items={[
-            { label: t("otherModel"), value: f.pct(moved / subs.length), meter: [moved / subs.length, "csub"], sub: t("ofSubagents") },
+            { label: t("otherModel"), value: known.length ? f.pct(moved / known.length) : "—", meter: [known.length ? moved / known.length : 0, "csub"], sub: t("ofSubagents") },
             { label: t("subCost"), value: f.pct(subCost / (all.c || 1)), meter: [subCost / (all.c || 1), "csub"], sub: L.ofAllCost(f.usd(subCost)) },
           ]} /> : null}
           <Legend groups={models} metric="sess" />
