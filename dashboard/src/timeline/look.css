@@ -53,6 +53,7 @@ body:has(.look) { overflow: hidden; }
   .arrows svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .facts { margin: 8px 0 0; color: var(--ink2); font-size: 15px; min-height: 24px; display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; }
   .facts b { color: var(--ink); font-weight: 650; }
+  .trend b { font-size: 17px; font-weight: 700; } .trend svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -1.5px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .ln { font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--base); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .ln:hover { text-decoration-color: currentColor; }
   .picks { display: flex; gap: 30px; flex: none; }
@@ -61,12 +62,12 @@ body:has(.look) { overflow: hidden; }
   .picks button:hover { color: var(--ink); }
   .picks button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
   .keys { display: flex; gap: 4px; padding: 12px 22px 10px; flex: none; flex-wrap: wrap; max-height: 92px; overflow: auto; }
-  .keys button { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+  .keys button { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 99px; font-weight: 500; white-space: nowrap; }
   .keys button:hover { background: var(--wash); }
   .keys button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
   .keys i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
-  .keys span { font-weight: 450; color: var(--ink2); }
-  .keys button[aria-pressed="true"] span { color: inherit; opacity: .75; }
+  .keys span { font-weight: 700; }
+  .keys button[aria-pressed="true"] span { color: inherit; }
   .keys .rest { color: var(--ink2); }
   .stage { flex: 1; min-height: 0; position: relative; display: flex; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -127,7 +128,7 @@ body:has(.look) { overflow: hidden; }
   .pic { position: relative; height: 84px; } .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .qlist .a { text-align: right; }
   .qlist .a b { display: block; font-weight: 750; font-stretch: expanded; font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -.02em; white-space: nowrap; }
-  .qlist .a span { color: var(--ink2); }
+  .qlist .a span { color: var(--ink2); } .qlist .a span b { display: inline; font-size: inherit; font-stretch: normal; font-weight: 700; letter-spacing: 0; color: var(--ink); }
 
   /* one question */
   .qnav { display: flex; justify-content: space-between; gap: 20px; padding: 14px 32px 0; flex: none; }
@@ -137,7 +138,7 @@ body:has(.look) { overflow: hidden; }
   .guess { font-size: 13px; font-weight: 600; color: var(--ink2); font-stretch: normal; letter-spacing: 0; border: 1.5px dashed var(--muted); border-radius: 99px; padding: 3px 10px; vertical-align: middle; margin-left: 14px; white-space: nowrap; display: inline-block; line-height: 1.4; }
   .ans { flex: none; max-width: 56%; text-align: right; }
   .ans > b { display: block; font-weight: 750; font-stretch: expanded; font-size: clamp(30px, 4vw, 58px); line-height: 1.12; letter-spacing: -.025em; white-space: nowrap; }
-  .ans > span { display: block; color: var(--ink2); font-size: 15px; line-height: 1.34; } .ans .n { color: var(--ink); font-weight: 650; }
+  .ans > span { display: block; color: var(--ink2); font-size: 15px; line-height: 1.34; } .ans > span b { color: var(--ink); font-weight: 700; } .ans .n { color: var(--ink); font-weight: 650; }
   .tips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 34px; padding: 16px 32px 4px; min-height: 58px; flex: none; }
   .tips [data-m] { text-align: left; padding: 4px 0 7px; border-bottom: 2px solid transparent; color: var(--ink2); }
   .tips [data-m] b { color: var(--ink); font-weight: 700; margin-left: 7px; }
@@ -163,7 +164,7 @@ body:has(.look) { overflow: hidden; }
   .cols { flex: 1; min-height: 0; display: flex; gap: 3px; }
   .step { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
   .step b { font-size: clamp(14px, 1.5vw, 21px); font-weight: 700; line-height: 1.25; }
-  .step small { font-size: 13px; color: var(--ink2); min-height: 18px; margin-bottom: 6px; white-space: nowrap; }
+  .step small { font-size: 13px; color: var(--ink2); min-height: 18px; margin-bottom: 6px; white-space: nowrap; } .step strong { color: var(--ink); font-weight: 700; }
   .step i { display: block; flex: none; border-radius: 4px 4px 0 0; height: calc((100% - 84px) * var(--f)); }
   .step em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--ink2); padding-top: 7px; white-space: nowrap; }
   button.step:hover em, button.step:hover small { color: var(--ink); } button.step:hover i { outline: 2px solid var(--ink); }
@@ -184,7 +185,7 @@ body:has(.look) { overflow: hidden; }
   .row { display: grid; grid-template-columns: clamp(84px, 12vw, 170px) minmax(0, 1fr) 118px; gap: 14px; align-items: center; }
   .row > b { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row em { font-style: normal; font-weight: 650; text-align: right; white-space: nowrap; }
-  .row small { display: inline-block; min-width: 54px; margin-left: 6px; font-size: 12.5px; font-weight: 450; color: var(--ink2); }
+  .row small { display: inline-block; min-width: 54px; margin-left: 6px; font-size: 12.5px; font-weight: 450; color: var(--ink2); } .row small b { color: var(--ink); font-weight: 650; }
   .ranks.tall { gap: 13px; } .ranks.tall .band { height: 28px; }
   .grow { display: flex; flex-direction: column; min-height: 260px; } .grow .step i { height: calc((100% - 54px) * var(--f)); margin-top: 6px; }
 

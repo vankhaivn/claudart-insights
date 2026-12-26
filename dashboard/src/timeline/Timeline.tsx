@@ -6,6 +6,7 @@ import { useDash } from "../dash.ts";
 import { clock, useLook, useResize } from "./context.ts";
 import { clamp, effortColor, modelColor, projectColor } from "./draw.ts";
 import { Stage, isSession, type View, type Zone } from "./stage.ts";
+import { Rich } from "./Rich.tsx";
 import { Strip } from "./Strip.tsx";
 import { Tip, TipBody, type TipAt } from "./Tip.tsx";
 import { costOf, countOf, fits, keyOf, type By, type DayRows, type Pick } from "./world.ts";
@@ -94,11 +95,11 @@ export function Timeline({ open }: { open: (s: number, from: DOMRect, color: str
             <button onClick={() => page(1)} disabled={day >= 0 ? day === W.N - 1 : to === W.N - 1} aria-label={L.later}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
           </div> : null}</div>
         <p className="facts">
-          {day >= 0 ? <><button className="ln" onClick={() => go({ day: "" })}>{L.back(n)}</button><span><b>{f.usd(total)}</b>{note}</span><span>{L.sessions(f.int(count))}</span></>
+          {day >= 0 ? <><button className="ln" onClick={() => go({ day: "" })}>{L.back(n)}</button><span><b>{f.usd(total)}</b>{note}</span><span><b>{L.sessions(f.int(count))}</b></span></>
             : <><span><b>{L.sessions(f.int(count))}</b></span><span>{f.dshort(W.days[from])} – {f.dshort(W.days[to])}</span>
-              {change === null ? null : <span>{change ? L.compared(change > 0, f.pct(Math.abs(change) / 100), n) : L.same(n)}</span>}</>}
-          {pick.project >= 0 && count ? <span>{L.perSession(f.usd(total / count))}</span> : null}
-          {lines >= 100 ? <span>{L.perLines(f.usd((total * 1000) / lines))}</span> : null}
+              {change === null ? null : <span className="trend">{change ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d={change > 0 ? "M6 18L18 6M9 6h9v9" : "M6 6l12 12M18 9v9H9"} /></svg><Rich text={L.compared(change > 0, f.pct(Math.abs(change) / 100), n)} /></> : L.same(n)}</span>}</>}
+          {pick.project >= 0 && count ? <span><Rich text={L.perSession(f.usd(total / count))} /></span> : null}
+          {lines >= 100 ? <span><Rich text={L.perLines(f.usd((total * 1000) / lines))} /></span> : null}
           {BYS.map((k) => (place[k] ? <button className="ln" key={k} onClick={() => go({ [k]: "" })}>{L.drop(place[k])}</button> : null))}
         </p>
       </div>

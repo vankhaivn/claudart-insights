@@ -317,7 +317,7 @@ export class Stage {
         g.fillStyle = wk ? P.dawn : P.noon; box(g, z.x, z.y, z.w, z.h, small ? 5 : 9); g.fill();
         if (hv || z.from === this.W.N - 1) { g.strokeStyle = hv ? P.ink : P.ghost; g.lineWidth = hv ? 2 : 1.5; g.stroke(); }
         g.textAlign = "left"; font(g, small ? 11.5 : 13, 650); g.fillStyle = P.ink; g.fillText(D.getUTCDate() === 1 || z.from === this.V.from ? this.dm(z.from) : String(D.getUTCDate()), z.x + (small ? 4 : 9), ty);
-        if (!small && z.v >= 0.5) { g.textAlign = "right"; font(g, 12.5, 450); g.fillStyle = P.ink2; g.fillText(f.usd(Math.round(z.v)), z.x + z.w - 9, ty); }
+        if (!small && z.v >= 0.5) { g.textAlign = "right"; font(g, 12.5, 650); g.fillStyle = P.ink; g.fillText(f.usd(Math.round(z.v)), z.x + z.w - 9, ty); }
         continue;
       }
       if (hv) { g.fillStyle = P.hair; box(g, z.x, z.y, z.w, z.h, 9); g.fill(); }
@@ -343,12 +343,12 @@ export class Stage {
       font(g, big ? 16 : 13, big ? 700 : 600); g.fillStyle = big ? P.ink : P.ink2;
       const text = cut(g, l.text, l.max), w = g.measureText(text).width; if (!text) return;
       g.fillText(text, l.x, l.y); font(g, big ? 14.5 : 13, 500);
-      if (w + 8 + g.measureText(l.cost).width < l.max) { g.fillStyle = big ? P.ink2 : P.muted; g.fillText(l.cost, l.x + w + 8, l.y); }
+      if (w + 8 + g.measureText(l.cost).width < l.max) { g.fillStyle = big ? P.ink : P.ink2; g.fillText(l.cost, l.x + w + 8, l.y); }
       return;
     }
     if (l.kind === "lane") {
       font(g, 12.5, 450); const cw = g.measureText(l.cost).width; font(g, 13, 600); const tw = g.measureText(l.text).width, x = Math.max(this.frame.l, l.right ? l.x - tw - 7 - cw : l.x);
-      g.fillStyle = l.on ? P.ink : P.muted; g.fillText(l.text, x, l.y); font(g, 12.5, 450); g.fillStyle = P.ink2; g.fillText(l.cost, x + tw + 7, l.y);
+      g.fillStyle = l.on ? P.ink : P.muted; g.fillText(l.text, x, l.y); font(g, 12.5, 600); g.fillStyle = l.on ? P.ink : P.muted; g.fillText(l.cost, x + tw + 7, l.y);
       return;
     }
     if (!l.on) return;

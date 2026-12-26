@@ -5,6 +5,7 @@ import { Compact } from "./Compact.tsx";
 import { useLook, useResize } from "./context.ts";
 import { effortColor, fit, modelColor, partColor, sum, type G } from "./draw.ts";
 import { Effort, Models, Money, Rests, Subagents, Tools } from "./pictures.tsx";
+import { Rich } from "./Rich.tsx";
 import { QUESTIONS, type Question } from "./state.ts";
 
 export function Picture({ draw }: { draw: (g: G, w: number, h: number) => void }) {
@@ -34,7 +35,7 @@ export function QuestionList() {
         draw: (g, w, h) => { const list = T.tools.slice(0, 5), top = Math.max(...list.map((t) => t.n), 1), bh = h / 5; list.forEach((t, i) => { const v = (t.n / top) * w; g.fillStyle = P.cat[0]; g.fillRect(0, i * bh + 2, v, bh - 5); g.fillStyle = P.bad; g.fillRect(v - (t.e / t.n) * v, i * bh + 2, (t.e / t.n) * v, bh - 5); }); } },
     ];
   }, [W, P, f, L]);
-  return <section className="asks"><h1 className="sr">{L.questions}</h1><div className="qlist">{rows.map((r) => <button key={r.id} onClick={() => go({ view: r.id })}><h2>{L.q[r.id]}</h2><Picture draw={r.draw} /><div className="a"><b>{r.answer}</b><span>{r.note}</span></div></button>)}</div></section>;
+  return <section className="asks"><h1 className="sr">{L.questions}</h1><div className="qlist">{rows.map((r) => <button key={r.id} onClick={() => go({ view: r.id })}><h2>{L.q[r.id]}</h2><Picture draw={r.draw} /><div className="a"><b>{r.answer}</b><span><Rich text={r.note} /></span></div></button>)}</div></section>;
 }
 
 // The frame around one question: where it sits among the others, the question, and its answer.
@@ -43,7 +44,7 @@ export function Ask({ id, answer, notes, tone, estimate, children }: { id: Quest
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) go({ view: "questions" }); }; addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [go]);
   return <section className="ask">
     <div className="qnav"><button className="back" onClick={() => go({ view: "questions" })}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>{L.questions}</button><button className="back" onClick={() => go({ view: next })}><span>{L.q[next]}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button></div>
-    <div className="qhead"><h1>{L.q[id]}{estimate ? <span className="guess">{L.estimate}</span> : null}</h1><div className="ans"><b className={tone}>{answer}</b>{notes.filter(Boolean).map((n, i) => <span key={i}>{n}</span>)}</div></div>
+    <div className="qhead"><h1>{L.q[id]}{estimate ? <span className="guess">{L.estimate}</span> : null}</h1><div className="ans"><b className={tone}>{answer}</b>{notes.filter(Boolean).map((n, i) => <span key={i}>{typeof n === "string" ? <Rich text={n} /> : n}</span>)}</div></div>
     {children}
   </section>;
 }

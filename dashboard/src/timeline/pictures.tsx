@@ -4,6 +4,7 @@ import { effortSteps, moneyOf, modelsOf, restsOf, subagentsOf, toolsOf, type Mea
 import { useLook, useResize } from "./context.ts";
 import { SMALL, box, effortColor, fit, font, modelColor, onFill, partColor, projectColor, rgb, sum } from "./draw.ts";
 import { Ask } from "./Questions.tsx";
+import { Rich } from "./Rich.tsx";
 import { Tip, TipBody, type TipAt } from "./Tip.tsx";
 
 const css = (o: Record<string, string | number>) => o as CSSProperties;
@@ -59,7 +60,7 @@ export function Effort() {
   return <Ask id="effort" answer={L.fold(S.jump.r.name, f.dec(S.jump.k))} notes={[L.fromTo(E[S.jump.r.base.e], E[S.jump.to.e]), L.harder]}>
     <div className="stairs">{S.rows.map((r) => <div className="st" key={r.m} style={css({ "--n": r.steps.length, "--mx": Math.max(...r.steps.map((s) => s.c)) / top })}>
       <div className="cols">{r.steps.map((s) => <button className="step" key={s.e} style={css({ "--f": s.c / top })} onClick={() => go({ view: "time", arrange: "what", by: "effort", effort: E[s.e], model: r.name, project: "", range: "30", day: "" })}>
-        <b>{f.usd(s.c)}</b><small>{s === r.base ? L.base : L.foldShort(f.dec(s.c / r.base.c))}</small><i style={{ background: effortColor(P, s.e) }} /><em>{E[s.e]}</em></button>)}</div>
+        <b>{f.usd(s.c)}</b><small>{s === r.base ? L.base : <strong>{L.foldShort(f.dec(s.c / r.base.c))}</strong>}</small><i style={{ background: effortColor(P, s.e) }} /><em>{E[s.e]}</em></button>)}</div>
       <h2>{r.name}<span>{L.turns(f.int(sum(r.steps.map((s) => s.turns))))}</span></h2></div>)}</div>
   </Ask>;
 }
@@ -116,8 +117,8 @@ export function Tools() {
   if (!D.tools.length) return <Ask id="tools" answer="—" notes={[L.tooFew]}><p className="none">{L.tooFew}</p></Ask>;
   return <Ask id="tools" answer={D.worst ? L.failsMost(D.worst.name.length > 18 ? D.worst.name.slice(0, 17) + "…" : D.worst.name) : L.noFails} notes={[D.worst ? L.ofFails(f.pct(D.worst.e / D.fails), f.int(D.fails)) : null, L.last30]}>
     <div className="scrolls"><div className="pair even">
-      <div className="ranks"><h2>{L.tools}<span className="key"><i style={{ background: P.bad }} />{L.failed("").trim()}</span></h2>{D.tools.slice(0, 25).map((t) => <div className="row" key={t.name}><b title={t.name}>{t.name}</b><div className="band flush" style={{ width: `${Math.max(0.6, (t.n / a) * 100)}%` }}><div style={{ flexGrow: 1 - t.e / t.n, background: P.cat[0] }} />{t.e ? <div style={{ flexGrow: t.e / t.n, background: P.bad }} /> : null}</div><em>{f.int(t.n)}<small>{t.e ? L.failed(f.pct(t.e / t.n)) : ""}</small></em></div>)}</div>
-      <div className="ranks"><h2>{L.skills}<span className="key"><i style={{ background: P.cat[4] }} />{L.typed}</span><span className="key"><i style={{ background: P.cat[3] }} />{L.called}</span></h2>{D.skills.length ? D.skills.slice(0, 25).map((s) => <div className="row" key={s.name}><b title={s.name}>{s.name}</b><div className="band" style={{ width: `${Math.max(0.6, (s.n / b) * 100)}%` }}>{s.command ? <div style={{ flexGrow: s.command / s.n, background: P.cat[4] }} /> : null}{s.agent ? <div style={{ flexGrow: s.agent / s.n, background: P.cat[3] }} /> : null}</div><em>{f.int(s.n)}<small>{s.errors ? L.failed(f.pct(s.errors / s.n)) : ""}</small></em></div>) : <p className="none">{L.noSkills}</p>}</div>
+      <div className="ranks"><h2>{L.tools}<span className="key"><i style={{ background: P.bad }} />{L.failedKey}</span></h2>{D.tools.slice(0, 25).map((t) => <div className="row" key={t.name}><b title={t.name}>{t.name}</b><div className="band flush" style={{ width: `${Math.max(0.6, (t.n / a) * 100)}%` }}><div style={{ flexGrow: 1 - t.e / t.n, background: P.cat[0] }} />{t.e ? <div style={{ flexGrow: t.e / t.n, background: P.bad }} /> : null}</div><em>{f.int(t.n)}<small>{t.e ? <Rich text={L.failed(f.pct(t.e / t.n))} /> : ""}</small></em></div>)}</div>
+      <div className="ranks"><h2>{L.skills}<span className="key"><i style={{ background: P.cat[4] }} />{L.typed}</span><span className="key"><i style={{ background: P.cat[3] }} />{L.called}</span></h2>{D.skills.length ? D.skills.slice(0, 25).map((s) => <div className="row" key={s.name}><b title={s.name}>{s.name}</b><div className="band" style={{ width: `${Math.max(0.6, (s.n / b) * 100)}%` }}>{s.command ? <div style={{ flexGrow: s.command / s.n, background: P.cat[4] }} /> : null}{s.agent ? <div style={{ flexGrow: s.agent / s.n, background: P.cat[3] }} /> : null}</div><em>{f.int(s.n)}<small>{s.errors ? <Rich text={L.failed(f.pct(s.errors / s.n))} /> : ""}</small></em></div>) : <p className="none">{L.noSkills}</p>}</div>
     </div></div>
   </Ask>;
 }
