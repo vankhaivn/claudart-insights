@@ -15,6 +15,7 @@ const WIDTH = 1440, HEIGHT = 900, SCALE = 2, MARGIN = 14;
 // pixels with the margin included. No heading: the whole window.
 const SHOTS = [
   { name: "overview", path: "/?range=30" },
+  { name: "timeline", path: "/new", ready: ".look .stage canvas" },
   { name: "cache", path: "/activity?range=30", heading: "Cache rebuilt", whole: true },
   { name: "context", path: "/context?range=30", heading: "Compacting at other points" },
   { name: "treemap", path: "/projects?range=30", heading: "Each project's share" },
@@ -76,7 +77,7 @@ try {
       await send("Page.navigate", { url: BASE + shot.path });
       // The cards' box once the page has drawn its data: the heading's card, or that card's row.
       const rect = await until(`${shot.name} to draw`, () => evaluate(`(() => {
-        if (!document.querySelector(".card h2")) return null;
+        if (!document.querySelector(${JSON.stringify(shot.ready ?? ".card h2")})) return null;
         const h = ${JSON.stringify(shot.heading ?? "")};
         if (!h) return { x: 0, y: 0, width: ${WIDTH}, height: ${HEIGHT} };
         const h2 = [...document.querySelectorAll(".card h2")].find((e) => e.textContent.trim().startsWith(h));
@@ -84,7 +85,7 @@ try {
         const card = h2.closest(".card"), box = (${Boolean(shot.whole)} ? card.parentElement : card).getBoundingClientRect();
         return { x: box.left + scrollX, y: box.top + scrollY, width: box.width, height: box.height };
       })()`), 30);
-      await sleep(400);
+      await sleep(shot.ready ? 2500 : 400); // the timeline draws itself in
       const clip = shot.heading
         ? { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: Math.min(rect.height + 2 * MARGIN, shot.height ?? Infinity), scale: 1 }
         : { ...rect, scale: 1 };

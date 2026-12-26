@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { getJson } from "./api.ts";
 import { DateRange } from "./controls/DateRange.tsx";
 import { Select } from "./controls/Select.tsx";
 import { DashContext, type Dash } from "./dash.ts";
@@ -6,6 +7,9 @@ import { labelOf, type Extra } from "./extra.ts";
 import { makeFmt } from "./format.ts";
 import { T, type Key, type Lang } from "./i18n.tsx";
 import { buildModel, dayAdd, days, slice, type Filter, type Payload } from "./model.ts";
+import { LOOK } from "./timeline/state.ts";
+import { Look } from "./timeline/Look.tsx";
+import { WORDS } from "./timeline/strings.ts";
 import { parseUrl, toUrl, VIEWS, type UrlState, type View } from "./state.ts";
 import { Activity } from "./views/Activity.tsx";
 import { Context } from "./views/Context.tsx";
@@ -35,12 +39,11 @@ const ICON: Record<string, string> = {
 };
 const Icon = ({ name, markup }: { name?: string; markup?: string }) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup ?? ICON[name!] }} />;
 
-async function getJson<R>(url: string, init?: RequestInit): Promise<R> {
-  const r = await fetch(url, init);
-  const body = await r.json();
-  if (!r.ok) throw new Error(body.error ?? `${r.status}`);
-  return body;
-}
+// The look is in the address; the bare address opens the one chosen last.
+const isNew = () => location.pathname === LOOK || location.pathname.startsWith(LOOK + "/");
+if (location.pathname === "/" && !location.search && store.get("insights.look") === "new") history.replaceState(null, "", LOOK);
+// The color each project had last time, so none changes as projects pass each other.
+const knownColors = (): Record<string, number> => { try { return JSON.parse(store.get("insights.colors") ?? "{}") ?? {}; } catch { return {}; } };
 
 type ScanState = { busy: boolean; added?: { sessions: number; records: number }; error?: string };
 type Progress = { reason: "first" | "rebuild" | "update"; step: "find" | "read" | "finish"; done: number; total: number; bytes: number; totalBytes: number };
@@ -59,12 +62,13 @@ export function App({ extra }: { extra?: Extra }) {
   const [loadError, setLoadError] = useState("");
   const [scan, setScan] = useState<ScanState>({ busy: false });
   const [limit, setLimit] = useState(25);
+  const [fresh, setFresh] = useState(isNew);
   const L = T[lang];
   const t = useCallback((k: Key) => L[k] as string, [L]);
 
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dataset.theme = theme; }, [lang, theme]);
   useEffect(() => {
-    const back = () => { setUrl(parseUrl(location.pathname, location.search, extraIds)); setLimit(25); };
+    const back = () => { setUrl(parseUrl(location.pathname, location.search, extraIds)); setLimit(25); setFresh(isNew()); };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, [extraIds]);
@@ -89,7 +93,8 @@ export function App({ extra }: { extra?: Extra }) {
     getJson<Payload>("/api/data").then(setPayload, (err: Error) => setLoadError(err.message)).finally(refresh);
   }, [refresh]);
 
-  const M = useMemo(() => (payload ? buildModel(payload) : null), [payload]);
+  const M = useMemo(() => (payload ? buildModel(payload, knownColors()) : null), [payload]);
+  useEffect(() => { if (M) store.set("insights.colors", JSON.stringify(M.pSlots)); }, [M]);
   const f = useMemo(() => makeFmt(lang), [lang]);
 
   // While a scan runs with nothing to show yet, follow its progress over the transcripts.
@@ -109,7 +114,16 @@ export function App({ extra }: { extra?: Extra }) {
       history[opts.replace ? "replaceState" : "pushState"](null, "", toUrl(next));
       return next;
     });
+    setFresh(false);
   }, []);
+  const pickLang = (k: Lang) => { setLang(k); store.set("insights.lang", k); };
+  const flipTheme = () => { const v = theme === "dark" ? "light" : "dark"; setTheme(v); store.set("insights.theme", v); };
+  const pickLook = (look: "new" | "old") => {
+    store.set("insights.look", look);
+    history.pushState(null, "", look === "new" ? LOOK : "/");
+    if (look === "old") setUrl(parseUrl("/", "", extraIds));
+    setFresh(look === "new"); scrollTo(0, 0);
+  };
 
   const refreshButton = (
     <button className={`icon refresh${scan.busy ? " busy" : ""}`} onClick={refresh} disabled={scan.busy} aria-label={scan.busy ? t("scanning") : t("refresh")}>
@@ -149,6 +163,12 @@ export function App({ extra }: { extra?: Extra }) {
     effort: url.effort ? M.efforts.indexOf(url.effort) : -1,
   };
   const dash: Dash = { M, S: url, filter, lang, L, t, f, limit, more: () => setLimit((n) => n + 25), set };
+  if (fresh) return (
+    <DashContext.Provider value={dash}>
+      <Look extra={extra} theme={theme} flipTheme={flipTheme} setLang={pickLang} leave={() => pickLook("old")} brand={document.title}
+        scan={{ busy: scan.busy, error: scan.error, run: refresh, text: scan.busy ? t("scanning") : `${t("scanned")} ${f.scanTime(M.scanned)}` }} />
+    </DashContext.Provider>
+  );
   const list = days(filter.from, filter.to), F = slice(M, filter);
   const ev = extra?.views.find((v) => v.id === view);
   const nav = (k: View) => <button key={k} onClick={() => set({ view: k })} aria-current={view === k ? "page" : undefined}><Icon name={k} />{t(k as Key)}</button>;
@@ -164,13 +184,14 @@ export function App({ extra }: { extra?: Extra }) {
           {extra ? <><div className="navlabel">{labelOf(extra.label, lang)}</div><nav className="nav quiet">{extra.views.map((v) => <button key={v.id} onClick={() => set({ view: v.id })} aria-current={view === v.id ? "page" : undefined}><Icon markup={v.icon} />{labelOf(v.label, lang)}</button>)}</nav></> : null}
           {/* The scan and the app's settings: below the nav on wide screens, at the end of the nav bar on narrow ones. */}
           <div className="foot">
+            <button className="newlook" onClick={() => pickLook("new")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h5M5 12h9M10 7h11" /></svg><b>{WORDS[lang].newLook}</b><span>{WORDS[lang].newLookHint}</span></button>
             <div className="scan">
               <div className="si">{scan.busy ? t("scanning") : <>{t("scanned")} {f.scanTime(M.scanned)}{scan.added?.sessions ? <span>{L.scanNew(scan.added.sessions)}</span> : null}</>}</div>
               {refreshButton}
             </div>
             <div className="prefs">
-              <div className="seg" role="group">{(["vi", "en"] as const).map((k) => <button key={k} aria-pressed={lang === k} onClick={() => { setLang(k); store.set("insights.lang", k); }}>{k.toUpperCase()}</button>)}</div>
-              <button className="icon" aria-label={t("theme")} onClick={() => { const v = theme === "dark" ? "light" : "dark"; setTheme(v); store.set("insights.theme", v); }}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
+              <div className="seg" role="group">{(["vi", "en"] as const).map((k) => <button key={k} aria-pressed={lang === k} onClick={() => pickLang(k)}>{k.toUpperCase()}</button>)}</div>
+              <button className="icon" aria-label={t("theme")} onClick={flipTheme}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
             </div>
           </div>
         </aside>
@@ -182,7 +203,7 @@ export function App({ extra }: { extra?: Extra }) {
             <DateRange from={filter.from} to={filter.to} min={M.first} max={M.today} onChange={(from, to) => set({ range: "", from, to })}
               locale={f.locale} weekdays={L.wdShort} label={t("dates")} prevLabel={t("prevMonth")} nextLabel={t("nextMonth")} />
             <Select label={t("project")} value={filter.project < 0 ? "" : url.project} onChange={(v) => set({ project: v })} options={[{ value: "", label: t("allProjects") }, ...M.projectRank.map((p) => ({ value: M.projects[p], label: M.projects[p] }))]} />
-            <Select label={t("model")} value={filter.model < 0 ? "" : url.model} onChange={(v) => set({ model: v })} options={[{ value: "", label: t("allModels") }, ...M.models.map((n) => ({ value: n, label: n }))]} />
+            <Select label={t("model")} value={filter.model < 0 ? "" : url.model} onChange={(v) => set({ model: v })} options={[{ value: "", label: t("allModels") }, ...M.models.filter((_, m) => M.facts.some((x) => x.m === m)).map((n) => ({ value: n, label: n }))]} />
             <Select label={t("effort")} value={filter.effort < 0 ? "" : url.effort} onChange={(v) => set({ effort: v })} options={[{ value: "", label: t("allEfforts") }, ...M.levels.map((e) => ({ value: M.efforts[e], label: M.efforts[e] }))]} />
             {filter.project >= 0 || filter.model >= 0 || filter.effort >= 0 ? <button className="field clearall" onClick={() => set({ project: "", model: "", effort: "" })}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>{t("reset")}</button> : null}
           </div>)}

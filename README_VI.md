@@ -64,6 +64,19 @@ Mọi cuộc trò chuyện với tiêu đề, thời lượng, chi phí và mode
   <img src="docs/assets/sessions-light.png" alt="Bảng phiên làm việc sắp theo chi phí">
 </picture>
 
+## New look
+
+Một giao diện khác trên cùng dữ liệu, mở bằng nút **New look** ở chân sidebar; nút **Giao diện cũ** ở góc phải trên để quay lại. Trang nhớ giao diện bạn đã chọn.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/timeline-dark.png">
+  <img src="docs/assets/timeline-light.png" alt="Dòng thời gian: các phiên trong một tuần là những khối đặt đúng giờ chạy, càng tốn càng rộng, tô màu theo dự án">
+</picture>
+
+- **Dòng thời gian.** Mỗi phiên là một khối nằm đúng lúc nó chạy. Một tuần xem theo giờ, một tháng là tờ lịch, xa hơn thì mỗi tuần một chồng. Bấm vào tuần, ngày rồi phiên để đi sâu dần, hoặc gom chính các khối đó theo dự án, model hay effort.
+- **Một phiên.** Context lớn dần và được nén ra sao, mỗi lượt tốn bao nhiêu, và bạn đã gõ gì ở lượt đó.
+- **Câu hỏi.** Bảy câu trả lời từ 30 ngày gần nhất, như nén sớm hơn có rẻ hơn không, nghỉ bao lâu thì phải trả tiền, tăng effort tốn thêm bao nhiêu.
+
 ## Bắt đầu nhanh
 
 Node.js 25 trở lên.
@@ -161,6 +174,8 @@ Một lần nén tốn request viết bản tóm tắt cộng lần dựng lại
 Màn hình Context xếp chi phí đọc lại context theo context mà mỗi request mang. Chi phí Claude Code ghi nhận mà không có request nào đứng sau, như các request viết tóm tắt, có một dòng riêng, nên các dòng cộng lại bằng con số ở màn hình Tổng quan.
 
 Mốc nén hiện tại là trung vị của context trước năm lần nén tự động gần nhất của cuộc trò chuyện chính, theo từng họ model. Màn hình chạy lại mỗi cuộc trò chuyện chính ở các mốc khác: context tăng giữa các request như thực tế, và khi chạm mốc thì cuộc trò chuyện nén, trả chi phí một lần nén và bắt đầu lại từ phần mà một lần nén thật đã giữ lại. Đây là ước tính theo giá niêm yết. Phần đọc lại file sau mỗi lần nén chưa được tính, nên các mốc thấp hơn mốc hiện tại thực tế tốn hơn số hiện ra.
+
+New look trả lời cùng câu hỏi đó cho từng model ở mỗi mốc 50K, và tính thêm phần đọc lại file, đo bằng việc context tăng nhanh hơn bao nhiêu ở các request ngay sau một lần nén thật. Mốc được khuyên là mốc cao nhất có chi phí hơn mốc rẻ nhất không quá 3%, để cuộc trò chuyện nén ít lần nhất có thể; mốc hiện tại được giữ nếu đã nằm trong 3% đó. Một model cần ít nhất mười lần nén tự động trong 30 ngày gần nhất mới có lời khuyên.
 
 </details>
 

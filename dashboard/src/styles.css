@@ -1,7 +1,7 @@
 :root {
   --page: #f5f5f2; --surface: #fcfcfb; --raised: #ffffff; --ink: #0b0b0b; --ink2: #52514e; --muted: #7a7873;
   --hair: #e4e3dc; --base: #c9c8be; --wash: rgba(11,11,11,.045); --accent: #2a78d6; --accent-ink: #1c5cab;
-  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s0: #b9b8b0; --sub: #6d4fe8; --seq: #2a78d6;
+  --s1: #4453e6; --s2: #f0562b; --s3: #0a9b7a; --s4: #c04fb8; --s5: #d08c00; --s6: #1fa3c9; --s0: #b9b8b0; --sub: #6d4fe8; --seq: #2a78d6;
   --v0: #c9c4fb; --v1: #9d93f5; --v2: #6f5ce6; --v3: #4630c0; --v4: #26177a;
   --k0: #dcdad2; --k1: #a5a39a; --k2: #64625c; --kw: repeating-linear-gradient(135deg, #dcdad2 0 4px, #c2c0b8 4px 8px);
   --ck0: #3b6fd9; --ck1: #7c5bd1; --ck2: #a8864f;
@@ -11,7 +11,7 @@
 :root[data-theme="dark"] {
   --page: #0f0f0e; --surface: #1a1a19; --raised: #222221; --ink: #f0efec; --ink2: #c3c2b7; --muted: #94928b;
   --hair: #2c2c2a; --base: #44443f; --wash: rgba(255,255,255,.06); --accent: #3987e5; --accent-ink: #86b6ef;
-  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s0: #5a5a55; --sub: #7b66f0; --seq: #3987e5;
+  --s1: #6e7cff; --s2: #f26a3d; --s3: #1fa886; --s4: #cb63c4; --s5: #c48a12; --s6: #2aa6cc; --s0: #5a5a55; --sub: #7b66f0; --seq: #3987e5;
   --v0: #30286a; --v1: #4e42ae; --v2: #7c6ff0; --v3: #b2abff; --v4: #e4e1ff;
   --k0: #585853; --k1: #8a8981; --k2: #c4c2ba; --kw: repeating-linear-gradient(135deg, #585853 0 4px, #6e6d67 4px 8px);
   --ck0: #5b8def; --ck1: #a07eea; --ck2: #c8a878;
@@ -38,8 +38,13 @@ code { font: 12.5px/1 ui-monospace, "SF Mono", Menlo, monospace; }
 .nav button[aria-current="page"] { background: var(--wash); color: var(--ink); font-weight: 600; }
 .nav svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nav.quiet button { font-size: 13px; padding: 6px 10px; }
-.side .foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: auto; padding: 12px 0 0; border-top: 1px solid var(--hair); color: var(--ink2); font-size: 12.5px; }
-.foot .scan { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 10px; } .foot .si { min-width: 0; color: var(--ink2); font-size: 12.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .foot .si span { display: block; overflow: hidden; text-overflow: ellipsis; }
+/* the way to the timeline look */
+.newlook { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 0 10px; margin-bottom: 2px; padding: 12px 14px; border: 0; border-radius: 12px; background: #4453e6; color: #fff; text-align: left; cursor: pointer; }
+.newlook:hover { background: #3340c4; } .newlook:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.newlook svg { grid-row: 1 / 3; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
+.newlook b { font-size: 14.5px; font-weight: 650; line-height: 1.25; } .newlook span { font-size: 12.5px; opacity: .88; }
+.side .foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: auto; color: var(--ink2); font-size: 12.5px; }
+.foot .scan { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 0 10px; border-top: 1px solid var(--hair); } .foot .si { min-width: 0; color: var(--ink2); font-size: 12.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .foot .si span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .foot .scan .icon { background: none; } .foot .scan .icon:hover:not(:disabled) { background: var(--wash); }
 .foot .prefs { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .foot .icon { width: 30px; height: 30px; border-radius: 8px; color: var(--ink2); } .foot .icon:hover:not(:disabled) { color: var(--ink); }
@@ -110,7 +115,7 @@ td .spark { margin: 0; }
 .lv i { width: 9px; height: 9px; border-radius: 3px; }
 .price td { padding-top: 12px; padding-bottom: 12px; } .price td[data-tip]:hover { background: var(--wash); } .price .sub.up { color: var(--ink); font-weight: 600; }
 .x1 { color: var(--ink2); }
-.c1 { background: var(--s1); } .c2 { background: var(--s2); } .c3 { background: var(--s3); } .c4 { background: var(--s4); } .c5 { background: var(--s5); } .c0 { background: var(--s0); } .csub { background: var(--sub); }
+.c1 { background: var(--s1); } .c2 { background: var(--s2); } .c3 { background: var(--s3); } .c4 { background: var(--s4); } .c5 { background: var(--s5); } .c6 { background: var(--s6); } .c0 { background: var(--s0); } .csub { background: var(--sub); }
 .chart { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding-top: 10px; }
 .axis { position: relative; height: 230px; }
 .axis span { position: absolute; right: 8px; transform: translateY(50%); color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -303,13 +308,14 @@ button.field:focus-visible, .disc:focus-visible, .clear:focus-visible, .cal-step
   .app { display: block; }
   .side { position: static; height: auto; flex-direction: row; align-items: center; gap: 4px 6px; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--hair); overflow-x: auto; scrollbar-width: none; }
   .side::-webkit-scrollbar { display: none; } .nav { flex: none; }
-  .brand { padding: 0 8px 0 0; white-space: nowrap; flex: none; } .navlabel, .foot .si { display: none; } .foot .scan { padding: 0; } .foot .scan .icon { background: var(--wash); }
+  .brand { padding: 0 8px 0 0; white-space: nowrap; flex: none; } .navlabel, .foot .si { display: none; } .foot .scan { padding: 0; border-top: 0; } .foot .scan .icon { background: var(--wash); }
+  .newlook { flex: none; display: flex; gap: 7px; margin: 0; padding: 7px 12px; border-radius: 9px; } .newlook svg { width: 16px; height: 16px; } .newlook b { font-size: 13.5px; white-space: nowrap; } .newlook span { display: none; }
   .side .foot { position: sticky; right: -16px; display: flex; align-self: stretch; align-items: center; gap: 6px; margin: 0 -16px 0 auto; padding: 0 16px 0 10px; border-top: 0; background: var(--surface); }
   .nav { flex-direction: row; } .nav button { white-space: nowrap; } .nav svg { display: none; } .nav.quiet button { font-size: 14px; padding: 8px 10px; }
   main { padding: 20px 20px 48px; } .title { max-width: 200px; } .filters { gap: 8px; } .filters .seg button { padding: 5px 6px; font-size: 12.5px; } .field { padding: 0 8px; }
 }
 @media (max-width: 600px) {
-  main { padding: 16px 16px 40px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid, .stack { gap: 14px; }
+  .side .brand { gap: 0; font-size: 0; } main { padding: 16px 16px 40px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid, .stack { gap: 14px; }
   .kpi .spark { display: none; } .kpi .d { white-space: normal; } .kpi .v { font-size: 24px; }
   .card { padding: 16px; } .o1 { display: none; }
   .title { max-width: 160px; } .search input { width: 150px; } .ph { display: block !important; white-space: normal; max-width: 170px; } thead th { white-space: normal; } .mix.wide { width: 84px !important; } th, td { padding-right: 10px; } .axis, .plot { height: 190px; } .chart { grid-template-columns: 38px minmax(0, 1fr); }
@@ -345,7 +351,7 @@ button.field:focus-visible, .disc:focus-visible, .clear:focus-visible, .cal-step
 .plot .bands i { opacity: .42; -webkit-mask-image: linear-gradient(to bottom, #000 20%, rgba(0, 0, 0, .15)); mask-image: linear-gradient(to bottom, #000 20%, rgba(0, 0, 0, .15)); }
 :root[data-theme="dark"] .plot .bands i { opacity: .62; }
 .plot .bands polyline { fill: none; stroke: var(--base); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-.plot .bands polyline.c0 { stroke: var(--s0); } .plot .bands polyline.c1 { stroke: var(--s1); } .plot .bands polyline.c2 { stroke: var(--s2); } .plot .bands polyline.c3 { stroke: var(--s3); } .plot .bands polyline.c4 { stroke: var(--s4); } .plot .bands polyline.c5 { stroke: var(--s5); } .plot .bands polyline.csub { stroke: var(--sub); }
+.plot .bands polyline.c0 { stroke: var(--s0); } .plot .bands polyline.c1 { stroke: var(--s1); } .plot .bands polyline.c2 { stroke: var(--s2); } .plot .bands polyline.c3 { stroke: var(--s3); } .plot .bands polyline.c4 { stroke: var(--s4); } .plot .bands polyline.c5 { stroke: var(--s5); } .plot .bands polyline.c6 { stroke: var(--s6); } .plot .bands polyline.csub { stroke: var(--sub); }
 .plot .bands polyline.v0 { stroke: var(--v0); } .plot .bands polyline.v1 { stroke: var(--v1); } .plot .bands polyline.v2 { stroke: var(--v2); } .plot .bands polyline.v3 { stroke: var(--v3); } .plot .bands polyline.v4 { stroke: var(--v4); }
 .plot .bands polyline.k0 { stroke: var(--k0); } .plot .bands polyline.k1 { stroke: var(--k1); } .plot .bands polyline.k2 { stroke: var(--k2); } .plot .bands polyline.kw, .plot .bands polyline.kx { stroke: var(--base); }
 .plot.area .col:hover, .plot.area .col:focus-visible { background: none; }

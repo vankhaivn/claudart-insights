@@ -1,10 +1,12 @@
 // The dashboard's JSON API, shared by `serve` and the Vite dev server (`npm run dev`).
 //   GET  /api/data  the rows of the views
+//   GET  /api/timeline  what the timeline look adds to them; /api/day?day= and /api/session?id= one day and one session
 //   POST /api/scan  scans, then answers what it added
 //   GET  /api/scan/progress  the running scan's progress (see scan in scan.mjs), or null; answered at once, outside the queue
 // Other requests run one at a time, so a read never sees a scan half done and two scans never overlap.
 import { buildUsageRows } from "./dashboard.mjs";
 import { scan } from "./scan.mjs";
+import { buildDay, buildSession, buildTimeline } from "./timeline.mjs";
 
 const JSON_TYPE = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
@@ -17,6 +19,9 @@ export function createApi(config, { onScan = () => {}, routes: extra = {} } = {}
   const routes = {
     ...extra,
     "GET /api/data": () => buildUsageRows(config),
+    "GET /api/timeline": () => buildTimeline(config),
+    "GET /api/day": (query) => buildDay(config, query),
+    "GET /api/session": (query) => buildSession(config, query),
     "POST /api/scan": async () => {
       try {
         const t = await scan(config, { onProgress: (p) => { progress = p; } });
@@ -28,7 +33,7 @@ export function createApi(config, { onScan = () => {}, routes: extra = {} } = {}
     },
   };
   return (req, res) => {
-    const path = new URL(req.url, "http://localhost").pathname;
+    const { pathname: path, searchParams } = new URL(req.url, "http://localhost");
     if (!path.startsWith("/api/")) return Promise.resolve(false);
     if (req.method === "GET" && path === "/api/scan/progress") {
       res.writeHead(200, JSON_TYPE).end(JSON.stringify(progress));
@@ -41,7 +46,7 @@ export function createApi(config, { onScan = () => {}, routes: extra = {} } = {}
     }
     const done = queue.then(async () => {
       try {
-        const body = JSON.stringify(await route());
+        const body = JSON.stringify(await route(searchParams));
         res.writeHead(200, JSON_TYPE).end(body);
       } catch (err) {
         res.writeHead(500, JSON_TYPE).end(JSON.stringify({ error: err.message }));
