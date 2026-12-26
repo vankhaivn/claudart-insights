@@ -45,15 +45,33 @@ export type SkillUse = [command: number, agent: number, errors: number, last: st
 export const SKILL_SOURCES = ["project", "personal", "plugin", "builtin", "other"] as const;
 export type SkillSource = (typeof SKILL_SOURCES)[number];
 
+// Which project has which of the color slots: a project keeps the slot it had, and one that grew into the largest takes a
+// free slot, or the slot of the smallest project that is no longer among them.
+export const SLOTS = 6;
+export function projectColors(ranked: string[], had: Record<string, number> = {}): Record<string, number> {
+  const out = Object.fromEntries(ranked.filter((n) => had[n] >= 0 && had[n] < SLOTS).map((n) => [n, had[n]]));
+  const top = ranked.slice(0, SLOTS);
+  for (const n of top) {
+    if (n in out) continue;
+    const free = Array.from({ length: SLOTS }, (_, k) => k).find((k) => !Object.values(out).includes(k));
+    if (free !== undefined) { out[n] = free; continue; }
+    const last = ranked.findLast((x) => x in out && !top.includes(x))!;
+    out[n] = out[last]; delete out[last];
+  }
+  return out;
+}
+
 export type Model = ReturnType<typeof buildModel>;
 
 export const dayAdd = (day: string, n: number) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 export const days = (from: string, to: string) => { const out: string[] = []; for (let d = from; d <= to; d = dayAdd(d, 1)) out.push(d); return out; };
 
-export function buildModel(data: Payload) {
+// colors: the color slot each project had last time (see projectColors); without one the largest projects take them in order.
+export function buildModel(data: Payload, colors: Record<string, number> = {}) {
   const facts: Fact[] = data.facts.map(([s, d, h, m, sub, e, q, i, o, cr, cw, th, c, rb, k, sv, tc, te, ot]) => ({ s, d, h, m, sub, e, q, i, o, cr, cw, th, c, rb, k, sv, tc, te, ot }));
   const sumOut = (p: number) => facts.reduce((n, f) => n + (data.sessions[f.s].p === p ? f.o : 0), 0);
   const projectRank = data.projects.map((_, i) => i).sort((a, b) => sumOut(b) - sumOut(a));
+  const pSlots = projectColors(projectRank.map((p) => data.projects[p]), colors);
   return {
     today: data.today, scanned: data.scanned,
     models: data.models, projects: data.projects, types: data.types,
@@ -65,7 +83,7 @@ export function buildModel(data: Payload) {
     compactions: (data.compactions ?? []).map(([s, d, m, e, sub, auto, pre, post, wait, kept, nth, next, turns, tail, sum, rb]): Compaction => ({ s, d, m, e, sub, auto, pre, post, wait, kept, nth, next, turns, tail, sum, rb })),
     context: (data.context ?? []).map(([s, d, m, e, b, n, r]): Ctx => ({ s, d, m, e, b, n, r })),
     edges: data.edges ?? [], points: data.points ?? [], fires: data.fires ?? {}, // per model, the context at which compaction fires now
-    pColor: (p: number) => { const r = projectRank.indexOf(p); return r < 5 ? "c" + (r + 1) : "c0"; },
+    pSlots, pColor: (p: number) => { const k = pSlots[data.projects[p]]; return k === undefined ? "c0" : "c" + (k + 1); },
   };
 }
 

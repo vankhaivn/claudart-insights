@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { behavior, byDayKinds, context, costParts, rebuilds, skillUses, vsHigh, type Fact, type Model } from "./model.ts";
+import { behavior, byDayKinds, context, costParts, projectColors, rebuilds, skillUses, vsHigh, type Fact, type Model } from "./model.ts";
 import { parseUrl } from "./state.ts";
 
 const fact = (rb: number[] | null): Fact => ({ s: 0, d: "2026-11-01", h: 0, m: 0, sub: 0, e: 0, q: 1, i: 0, o: 0, cr: 0, cw: 0, th: 0, c: 0, rb, k: null, sv: 0, tc: 0, te: 0, ot: 0 });
@@ -69,4 +69,11 @@ test("how each model works needs a base for each figure, and speed only sessions
   const [a, b] = behavior(M, F);
   assert.deepEqual(a, { m: 0, q: 35, main: 25, turns: 20, calls: 30, timed: 3, out: 2600 / 35, think: 500 / 2600, steps: 25 / 20, tools: 30 / 35, fail: 2 / 30, tps: 2500 / 20 });
   assert.deepEqual(b, { m: 1, q: 30, main: 0, turns: 0, calls: 3, timed: 0, out: 10, think: 0, steps: null, tools: 0.1, fail: null, tps: null });
+});
+
+test("a project keeps its color as projects pass each other, and a new large one takes a slot nobody large holds", () => {
+  const first = projectColors(["a", "b", "c", "d", "e", "f", "g"]);
+  assert.deepEqual(first, { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 });
+  assert.deepEqual(projectColors(["f", "a", "c", "b", "e", "d", "g"], first), first);
+  assert.deepEqual(projectColors(["g", "f", "a", "c", "b", "e", "d"], first), { a: 0, b: 1, c: 2, g: 3, e: 4, f: 5 });
 });
