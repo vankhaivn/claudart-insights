@@ -203,7 +203,7 @@ export function App({ extra }: { extra?: Extra }) {
             <DateRange from={filter.from} to={filter.to} min={M.first} max={M.today} onChange={(from, to) => set({ range: "", from, to })}
               locale={f.locale} weekdays={L.wdShort} label={t("dates")} prevLabel={t("prevMonth")} nextLabel={t("nextMonth")} />
             <Select label={t("project")} value={filter.project < 0 ? "" : url.project} onChange={(v) => set({ project: v })} options={[{ value: "", label: t("allProjects") }, ...M.projectRank.map((p) => ({ value: M.projects[p], label: M.projects[p] }))]} />
-            <Select label={t("model")} value={filter.model < 0 ? "" : url.model} onChange={(v) => set({ model: v })} options={[{ value: "", label: t("allModels") }, ...M.models.map((n) => ({ value: n, label: n }))]} />
+            <Select label={t("model")} value={filter.model < 0 ? "" : url.model} onChange={(v) => set({ model: v })} options={[{ value: "", label: t("allModels") }, ...M.models.filter((_, m) => M.facts.some((x) => x.m === m)).map((n) => ({ value: n, label: n }))]} />
             <Select label={t("effort")} value={filter.effort < 0 ? "" : url.effort} onChange={(v) => set({ effort: v })} options={[{ value: "", label: t("allEfforts") }, ...M.levels.map((e) => ({ value: M.efforts[e], label: M.efforts[e] }))]} />
             {filter.project >= 0 || filter.model >= 0 || filter.effort >= 0 ? <button className="field clearall" onClick={() => set({ project: "", model: "", effort: "" })}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>{t("reset")}</button> : null}
           </div>)}

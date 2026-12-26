@@ -53,3 +53,13 @@ test("a day holds each session's output, subagents included", () => {
   assert.equal(all(dayData(db, config, "2026-11-01")), 200);
   assert.deepEqual(dayData(db, config, "2026-11-05"), {});
 });
+
+test("a model keeps its place, and so its color, when another writes more than it", () => {
+  for (const [opus, sonnet] of [[900, 10], [10, 900]]) {
+    const home = makeHome();
+    writeTranscript(home.transcripts, "demo", sid(2), [user("2026-11-01T01:00:00Z", "go"), assistant("2026-11-01T01:00:05Z", "s1", { output_tokens: sonnet }, { model: "claude-sonnet-5-6" }), assistant("2026-11-01T01:00:09Z", "o1", { output_tokens: opus })]);
+    home.run("scan");
+    const config = loadConfig(home.config);
+    assert.deepEqual(loadRows(readDb(config.database), config, NOW).models.slice(0, 2), ["Opus", "Sonnet"]);
+  }
+});

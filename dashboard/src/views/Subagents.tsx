@@ -20,7 +20,7 @@ export function Subagents({ F }: { F: Fact[] }) {
     return { n, count: list.length, mix, o: list.reduce((x, a) => x + a.o, 0) };
   }).filter((r) => r.count).sort((a, b) => b.count - a.count);
   const subOut = per.reduce((n, r) => n + r.sub, 0);
-  const models = M.models.map((n, i) => ({ n, c: "c" + (i + 1) }));
+  const models = M.models.map((n, i) => ({ n, c: "c" + (i + 1), used: subs.some((a) => a.m === i || a.parent === i) })).filter((m) => m.used);
   // Requests by effort level, per model the subagents ran on.
   const SF = F.filter((x) => x.sub), subLv = M.levels.filter((e) => SF.some((x) => x.e === e));
   // How often a subagent ran on another model than the one that spawned it, among those whose transcript names the spawning
