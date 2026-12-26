@@ -53,7 +53,8 @@ body:has(.look) { overflow: hidden; }
   .arrows svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .facts { margin: 8px 0 0; color: var(--ink2); font-size: 15px; min-height: 24px; display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; }
   .facts b { color: var(--ink); font-weight: 650; }
-  .trend b { font-size: 17px; font-weight: 700; } .trend svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -1.5px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  /* one color both ways: spending more is mostly doing more, not worse */
+  .trend b { font-size: 17px; font-weight: 700; color: var(--accent-ink); } .trend svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -1.5px; fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .ln { font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--base); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .ln:hover { text-decoration-color: currentColor; }
   .picks { display: flex; gap: 30px; flex: none; }
