@@ -64,6 +64,19 @@ Every conversation with its title, length, cost and model, sortable.
   <img src="docs/assets/sessions-light.png" alt="Sessions table sorted by cost">
 </picture>
 
+## New look
+
+A second look at the same data, behind the **New look** button at the foot of the sidebar; **Old look** at the top right goes back. The page remembers which one you chose.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/timeline-dark.png">
+  <img src="docs/assets/timeline-light.png" alt="The timeline: a week of sessions as blocks at the hours they ran, wider the more they cost, colored by project">
+</picture>
+
+- **Timeline.** Every session is a block at the time it ran. A week shows hours, a month a calendar, a longer window a stack per week. Click a week, a day, then a session to go deeper, or gather the same blocks by project, model or effort.
+- **A session.** How its context grew and was compacted, what each turn cost, and what you typed there.
+- **Questions.** Seven answers from the last 30 days, such as whether compacting earlier would be cheaper, how long a break costs money and what more effort costs.
+
 ## Quick start
 
 Node.js 25 or newer.
@@ -161,6 +174,8 @@ One compaction costs the request that writes the summary plus the cache rebuild 
 The Context view sorts the cost of reading the context by the context each request carried. Cost that Claude Code recorded with no request behind it, such as the summary requests, has a row of its own, so the rows add up to the Overview's.
 
 Where compaction fires now is the median context before the last five automatic compactions of the main conversation, per model family. The view replays each main conversation at other points: the context grows between requests as it did, and when it reaches the point the conversation compacts, pays one compaction and starts again from what a real compaction kept. It is an estimate at list prices. Files read again after a compaction are not counted, so points below the current one cost more than shown.
+
+The New look asks the same question per model at every 50K, and adds the files read again, measured as how much faster the context grew in the requests after a real compaction. Its advice is the highest point within 3% of the cheapest, so the conversation compacts as rarely as that allows, and the current point stays when it is already within 3%. A model needs ten automatic compactions in the last 30 days to get advice.
 
 </details>
 

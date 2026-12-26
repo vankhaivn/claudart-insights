@@ -26,8 +26,9 @@ Run `make test` and `make check` after every change; `make build` when the dashb
 | `src/archive.mjs`, `src/scan.mjs` | Append-only copy of each provider's transcripts under `data/archive/<provider>/`, then ingest |
 | `src/db.mjs` | Schema of `data/usage.db`; bump `SCHEMA_VERSION` on any change and the database is rebuilt from the archive |
 | `src/derive.mjs`, `src/usage.mjs`, `src/prices.mjs`, `src/effort.mjs`, `src/rebuilds.mjs`, `src/context.mjs` | Per-session values, usage rows and groupings, cost from `prices.md`, cache rebuilds per request, compactions and the context replay |
-| `src/dashboard.mjs`, `src/api.mjs`, `src/serve.mjs` | Rows for the page, the JSON API (`/api/data`, `/api/scan`), the local server |
+| `src/dashboard.mjs`, `src/timeline.mjs`, `src/api.mjs`, `src/serve.mjs` | Rows for the page, what the New look adds to them, the JSON API (`/api/data`, `/api/timeline`, `/api/day`, `/api/session`, `/api/scan`), the local server |
 | `dashboard/` | Vite + React + TypeScript app; one file per view in `dashboard/src/views/`, strings in `i18n.tsx` (English and Vietnamese) |
+| `dashboard/src/timeline/` | The New look, under `/new`: `Look.tsx` its frame, `stage.ts` the timeline canvas, `Session.tsx`, `answers.ts` the figures of each question and `pictures.tsx` / `Compact.tsx` their pages; own styles in `look.css` and strings in `strings.ts` |
 | `dashboard/src/extra.ts`, `dashboard/src/index.ts` | How another app embeds the dashboard with views of its own |
 | `test/` | `node --test` suites; `test/fixtures/` builds synthetic transcripts in temp folders, `demo.mjs` the `make demo` data |
 | `docs/assets/` | Logo and README screenshots, light and dark, taken by `make screenshots` |
@@ -39,6 +40,7 @@ Run `make test` and `make check` after every change; `make build` when the dashb
 - Provider-specific parsing stays in `src/providers/<name>.mjs`; a new provider is a new module plus its entry in `index.mjs` and the config docs.
 - Tests and examples use synthetic data only. Never read `~/.claude`, never commit `data/`, real transcripts, project names or absolute home paths.
 - `usage` and the dashboard must report the same totals for the same window and filters; a change to one changes both.
+- The two looks show the same totals and the same color for a model or a project. New features go to the New look; the other one gets fixes only.
 - Keep README.md and README_VI.md in step and written as current state.
 
 ## Git
