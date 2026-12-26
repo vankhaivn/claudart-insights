@@ -145,3 +145,18 @@ test("a scan reports its progress over the transcripts and why it runs", async (
   assert.deepEqual([rebuilt.reason, rebuilt.step, rebuilt.done, rebuilt.total], ["rebuild", "finish", 2, 2]);
   assert.ok(rebuilt.totalBytes > 0);
 });
+
+test("show reads the longest copy of a session that moved to another folder", () => {
+  const home = makeHome();
+  const s = sid(55);
+  const start = [user("2026-11-01T01:00:00Z", "one"), user("2026-11-01T01:01:00Z", "two")];
+  writeTranscript(home.transcripts, "before-move", s, start);
+  writeTranscript(home.transcripts, "after-move", s, [...start, user("2026-11-01T01:02:00Z", "three")]);
+  writeTranscript(home.transcripts, "before-move", s, start.slice(0, 1), { agent: "a1" });
+  writeTranscript(home.transcripts, "after-move", s, start, { agent: "a1" });
+  writeTranscript(home.transcripts, "after-move", s.replace(/.$/, "f"), start);
+  assert.equal(home.run("scan").code, 0);
+  assert.equal(JSON.parse(home.run("show", `${s}:3`).stdout).message.content, "three");
+  assert.equal(JSON.parse(home.run("show", `${s}/a1:2`).stdout).message.content, "two");
+  assert.match(home.run("show", "00000055:1").stderr, /matches 2 sessions/);
+});
