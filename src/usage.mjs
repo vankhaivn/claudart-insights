@@ -5,7 +5,7 @@ import { cacheSaving, costKinds, priceAt, priceReport, readPrices, requestCost, 
 import { CAUSES } from "./rebuilds.mjs";
 import { BUCKETS, PARTS, REPLAY, bucketOf, compactionsOf, constantsOf, contextOf, levelsOf, replay, summaryCosts } from "./context.mjs";
 
-const FAMILY_NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fable" };
+const FAMILY_NAMES = { opus: "Opus", sonnet: "Sonnet", fable: "Fable", haiku: "Haiku" };
 export const modelName = (family) => FAMILY_NAMES[family] ?? family;
 
 // Effort levels from least to most; an unknown value sorts after them as written, a missing one last.
@@ -54,12 +54,14 @@ function spreadTargets(key, reqs) {
 }
 
 // Rows in the shapes the dashboard's views read: sessions, facts, subagents, tools, skills, compactions and context rows.
-export function loadRows(db, config, now = new Date()) {
+// `only` reads one session, by its id; `requests` in the answer holds every request with its session's index (s) and its share
+// of the cost (c), and `replays` what a replay of the main threads needs.
+export function loadRows(db, config, now = new Date(), { only = null } = {}) {
   const zone = zoner(config.timeZone);
   const minute = new Intl.DateTimeFormat("en-GB", { timeZone: config.timeZone, minute: "2-digit" });
   const sessionRows = db.prepare(`SELECT s.*, (SELECT MIN(ts) FROM requests r WHERE r.session_id = s.id) first_req
-    FROM sessions s ORDER BY coalesce(s.first_ts, first_req)`).all().filter((s) => s.first_ts || s.first_req);
-  const requests = db.prepare("SELECT file_id, line, session_id, agent_id, ts, day, hour, model, family, effort, is_sub, input, output, thinking, cache_read, cache_write, cache_write_1h, rebuild, rebuild_gap, rebuild_extra FROM requests").all();
+    FROM sessions s ORDER BY coalesce(s.first_ts, first_req)`).all().filter((s) => (s.first_ts || s.first_req) && (!only || s.id === only));
+  const requests = db.prepare("SELECT file_id, line, session_id, agent_id, ts, day, hour, model, family, effort, is_sub, input, output, thinking, cache_read, cache_write, cache_write_1h, rebuild, rebuild_gap, rebuild_extra FROM requests WHERE ? IS NULL OR session_id = ?").all(only, only);
   const prices = readPrices(config).rows;
   // Models whose host cost misses the price table, per session.
   const off = new Map();
@@ -98,10 +100,11 @@ export function loadRows(db, config, now = new Date()) {
   const bySession = new Map();
   for (const r of requests) (bySession.get(r.session_id) ?? bySession.set(r.session_id, []).get(r.session_id)).push(r);
 
-  // Families ordered by output over all data, so a family keeps its color under every filter.
-  const familyOut = new Map();
-  for (const r of requests) familyOut.set(r.family, (familyOut.get(r.family) ?? 0) + r.output);
-  const families = [...familyOut.keys()].sort((a, b) => familyOut.get(b) - familyOut.get(a));
+  // Families in a fixed order, a new one after them by when it was first used: a family's place is its color, so it never
+  // moves as the amounts do.
+  const firstUse = new Map();
+  for (const r of requests) if (!FAMILY_NAMES[r.family] && !(firstUse.get(r.family) <= r.ts)) firstUse.set(r.family, r.ts);
+  const families = [...Object.keys(FAMILY_NAMES), ...[...firstUse.keys()].sort((a, b) => (firstUse.get(a) < firstUse.get(b) ? -1 : 1))];
   const modelIdx = (family) => {
     if (!families.includes(family)) families.push(family);
     return families.indexOf(family);
@@ -135,6 +138,7 @@ export function loadRows(db, config, now = new Date()) {
   const facts = new Map();
   const ctxRows = new Map();
   const compactionList = [];
+  const mains = [];
   const index = new Map();
   for (const s of sessionRows) {
     const reqs = bySession.get(s.id) ?? [];
@@ -212,10 +216,13 @@ export function loadRows(db, config, now = new Date()) {
     };
     const main = reqs.filter((r) => !r.is_sub).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.line - b.line);
     const rows = around.get(s.id) ?? [];
+    mains.push({ s: i, reqs: main, compactions: rows.filter((x) => !x.sub && x.c.trigger === "auto").map((x) => Date.parse(x.c.ts)), all: rows.filter((x) => !x.sub).map((x) => Date.parse(x.c.ts)) });
     const replayed = replay(main, rows.filter((x) => !x.sub).map((x) => Date.parse(x.c.ts)), prices, constants, levelOf);
     for (const r of reqs) {
       const p = priceAt(prices, r.model, r.day);
-      put(r.day, r.hour, r.family, r.is_sub, r.effort ?? "", { q: 1, i: r.input, o: r.output, cr: r.cache_read, cw: r.cache_write, th: r.thinking, c: costOf.get(r) ?? 0, sv: p ? cacheSaving(p.p, r) : 0, tc: r.tc, te: r.te, ot: r.ot }, rebuildVector(r), kindsOf.get(r));
+      r.s = i;
+      r.c = costOf.get(r) ?? 0;
+      put(r.day, r.hour, r.family, r.is_sub, r.effort ?? "", { q: 1, i: r.input, o: r.output, cr: r.cache_read, cw: r.cache_write, th: r.thinking, c: r.c, sv: p ? cacheSaving(p.p, r) : 0, tc: r.tc, te: r.te, ot: r.ot }, rebuildVector(r), kindsOf.get(r));
       const x = ctxRow(r.day, r.family, r.effort ?? ""), k = bucketOf(contextOf(r));
       x.b[k] += kindsOf.get(r)?.[0] ?? 0;
       x.n[k]++;
@@ -262,6 +269,7 @@ export function loadRows(db, config, now = new Date()) {
     models: families.map(modelName), projects, sessions, facts: factList, subagents, tools, skills, skillSources, today,
     compactions: compactionList, context: [...ctxRows.values()], levels: Object.fromEntries(families.map((fam, m) => [m, levelOf(fam)])),
     first: factList.reduce((a, f) => (f.d < a ? f.d : a), today), scanned: now.toISOString(),
+    requests, replays: { mains, prices, constants, levelOf }, families,
   };
 }
 

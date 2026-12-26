@@ -108,13 +108,37 @@ export function constantsOf(rows, summaries) {
   return (family) => out[family] ?? DEFAULTS;
 }
 
+// What the agent reads again after a compaction, per model family: how much more the context grew over the first requests
+// after an automatic one than at the pace it kept later, as the median over the compactions with enough requests behind
+// them. A family without its own takes the median of all, and none at all takes a default.
+const SOON = 20, LATER = [40, 100], STEP = 1500, REREAD = 16e3, ENOUGH = 5;
+export function rereadOf(mains) {
+  const by = new Map();
+  for (const { reqs, compactions } of mains) {
+    const at = reqs.map((r) => Date.parse(r.ts));
+    for (const t of compactions) {
+      const i = at.findIndex((x) => x > t);
+      if (i < 0 || i + LATER[1] >= reqs.length) continue;
+      const ctx = reqs.slice(i, i + LATER[1] + 1).map(contextOf);
+      if (ctx.some((v, k) => k && v < ctx[k - 1] * 0.8)) continue;
+      const pace = (ctx[LATER[1]] - ctx[LATER[0]]) / (LATER[1] - LATER[0]);
+      const family = reqs[i].family;
+      (by.get(family) ?? by.set(family, []).get(family)).push(ctx[SOON] - ctx[0] - pace * SOON);
+    }
+  }
+  const every = [...by.values()].flat(), all = every.length >= ENOUGH ? Math.max(0, median(every)) : REREAD;
+  return (family) => ((by.get(family)?.length ?? 0) >= ENOUGH ? Math.max(0, median(by.get(family))) : all);
+}
+
 // The main thread replayed at each point: the context grows between requests as it did, a recorded compaction is taken
 // out, a sharp drop that is not one (a rewind) is followed, and whenever the context reaches the point it compacts,
 // charging the summary request and the rewrite after it, and restarts. Every request reads its context, and a request that
 // rebuilt the cache after idle rewrites it. Returns per request a vector of REPLAY × PARTS.
 // reqs: the main thread in order; compactions: their instants (ms); levelOf(family): where it fires now, or null.
-export function replay(reqs, compactions, prices, constants, levelOf) {
-  const out = new Map();
+// points: the levels to try, now excluded; reread(family): the tokens the agent reads again after a compaction, which the
+// restarted context then holds, or nothing when they are left out.
+export function replay(reqs, compactions, prices, constants, levelOf, points = POINTS, reread = () => 0) {
+  const out = new Map(), REPLAY = points.length + 1;
   if (!reqs.length) return out;
   const grows = [];
   for (let i = 1; i < reqs.length; i++) { const d = contextOf(reqs[i]) - contextOf(reqs[i - 1]); if (d > 0) grows.push(d); }
@@ -133,12 +157,15 @@ export function replay(reqs, compactions, prices, constants, levelOf) {
       }
     }
     for (let j = 0; j < REPLAY; j++) {
-      const at = j < POINTS.length ? POINTS[j] : levelOf(r.family);
+      const at = j < points.length ? points[j] : levelOf(r.family);
       if (!at) continue;
       if (cur[j] >= at) {
         v[j * PARTS] += 1;
         if (p) v[j * PARTS + 2] += (at * p[2] + k.input * p[0] + k.output * p[1] + (k.write + k.rebuild) * (long ? p[4] : p[3])) / 1e6;
-        cur[j] = Math.min(k.restart, at / 2);
+        // Files read again are written to the cache in small steps, each step reading what the context holds by then.
+        const again = Math.min(reread(r.family), at / 4), from = Math.min(k.restart, at / 2);
+        if (p) v[j * PARTS + 2] += (again * (long ? p[4] : p[3]) + (again / STEP) * (from + again / 2) * p[2]) / 1e6;
+        cur[j] = from + again;
       }
       if (p) {
         v[j * PARTS + 1] += (cur[j] * p[2]) / 1e6;
